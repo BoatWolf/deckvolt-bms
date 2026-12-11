@@ -24,8 +24,11 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Unzip DeckVolt kit
-        run: unzip -o deckvolt-bms-v3.1-github-kit.zip -x ".github/*"
+      - name: Unzip newest DeckVolt kit
+        run: |
+          KIT_ZIP=$(ls -1v deckvolt-bms-*.zip | tail -n 1)
+          echo "Building from $KIT_ZIP"
+          unzip -o "$KIT_ZIP" -x ".github/*"
 
       - name: Install and build web bridge
         run: |
