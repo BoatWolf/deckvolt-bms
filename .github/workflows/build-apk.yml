@@ -1,1 +1,52 @@
 
+name: Build DeckVolt APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Unzip DeckVolt kit
+        run: unzip -o deckvolt-bms-v3.1-github-kit.zip -x ".github/*"
+
+      - name: Install and build web bridge
+        run: |
+          npm install
+          npm run build
+
+      - name: Generate and patch Android project
+        run: |
+          npx cap add android
+          node scripts/patch-android-manifest.mjs
+          npx cap sync android
+
+      - name: Compile Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeckVolt-BMS-v3.1-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
