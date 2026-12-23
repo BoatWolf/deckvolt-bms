@@ -1,4 +1,3 @@
-
 name: Build DeckVolt APK
 
 on:
@@ -47,9 +46,16 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Stamp APK with version
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          cp android/app/build/outputs/apk/debug/app-debug.apk "DeckVolt-BMS-v${VER}.apk"
+          echo "APK_FILE=DeckVolt-BMS-v${VER}.apk" >> "$GITHUB_ENV"
+          echo "APK_NAME=DeckVolt-BMS-v${VER}-APK" >> "$GITHUB_ENV"
+
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DeckVolt-BMS-v3.1-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: ${{ env.APK_NAME }}
+          path: ${{ env.APK_FILE }}
           retention-days: 30
